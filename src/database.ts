@@ -87,11 +87,12 @@ export default class SqliteProbe {
 // CLI usage
 const dbPath = process.argv[2];
 if (!dbPath) {
-  console.error('Usage: npx tsx database.ts <db-path>');
+  console.error('Usage: node database.ts <db-path> [output-directory]');
   process.exit(1);
 }
 const info = SqliteProbe.probeDatabase(dbPath);
-const publish_folder = resolve('public');
+const publish_folder = resolve(process.argv[3] || 'public');
+fs.mkdirSync(publish_folder, { recursive: true });
 const file_nodes = resolve(publish_folder, 'nodes.json');
 const file_edges = resolve(publish_folder, 'edges.json');
 fs.writeFileSync(file_nodes, JSON.stringify(info.nodes, null, 2), 'utf8');

@@ -8,10 +8,10 @@
 ;; Package-Requires: ((emacs "28.1") (org-roam "2.3.1"))
 ;; Version: 0.1
 
-;;; License:
+;;; License: AGPL-3.0-or-later
 
 ;; This program is free software; you can redistribute it and/or modify
-;; it under the terms of the GNU General Public License as published by
+;; it under the terms of the GNU Affero General Public License as published by
 ;; the Free Software Foundation, either version 3 of the License, or
 ;; (at your option) any later version.
 
@@ -38,6 +38,12 @@
   "Port to host the page."
   :group 'org-roam-viz
   :type 'integer)
+
+(defcustom org-roam-viz-output-directory
+  (expand-file-name "org-roam-viz/" user-emacs-directory)
+  "Directory containing generated HTML and graph data."
+  :group 'org-roam-viz
+  :type 'directory)
 
 (defun org-roam-viz--get-install-dir ()
   "Get the installation directory.  Works with straight for now."
@@ -87,9 +93,10 @@ Optional argument COMMANDLIST expands arguments to npm."
 
 (defun org-roam-viz--npm-build-page ()
   "Use esbuild to compile the page components into a single serving HTML."
-  (org-roam-viz--npm-command "run" "page-build")
+  (org-roam-viz--npm-command "run" "page-build" "--"
+                             (expand-file-name org-roam-viz-output-directory))
   (message "org-roam-viz: Public HTML compiled to '%s'"
-           (concat (org-roam-viz--get-install-dir) "public")))
+           org-roam-viz-output-directory))
 ;; ---
 
 ;; Graph related functions
@@ -97,19 +104,20 @@ Optional argument COMMANDLIST expands arguments to npm."
   "Generate nodes and edges from the sqlite file."
   (interactive)
   (org-roam-viz--sanity-check)
-  (org-roam-viz--npm-command "run" "graph-build" "--" org-roam-viz-db-file)
+  (org-roam-viz--npm-command "run" "graph-build" "--"
+                             org-roam-viz-db-file
+                             (expand-file-name org-roam-viz-output-directory))
   (with-current-buffer org-roam-viz--buffer
     (goto-char (buffer-end 1))
     (re-search-backward (rx bol "Wrote "
                             (group (+ num)) " nodes and "
-                            (group (+ num)) " edges to "
-                            (group (+ (not space)))))
+                            (group (+ num)) " edges to " (+ nonl)))
     (let ((nodes (match-string 1))
-          (edges (match-string 2))
-          (publish-dir (match-string 3)))
+          (edges (match-string 2)))
       (message (concat "org-roam-viz: Nodes (%d) and Edges (%d) at %s"
                        "\n              %s")
-               (string-to-number nodes) (string-to-number edges) publish-dir
+               (string-to-number nodes) (string-to-number edges)
+               org-roam-viz-output-directory
                (if org-roam-viz--serve-process
                    "Please refresh the page to see new changes"
                  "Run `org-roam-viz-start` to start rendering.")))))
@@ -124,11 +132,11 @@ Optional argument COMMANDLIST expands arguments to npm."
   "Check that all files are populated, and that existing instances are terminated.
 Optional argument GRAPHTOO to include existence of generated nodes and edges."
   (let* ((inst-dir (org-roam-viz--get-install-dir))
-         (pub-dir (file-name-concat inst-dir "public"))
+         (pub-dir (expand-file-name org-roam-viz-output-directory))
          (node-modules-p (file-exists-p (file-name-concat inst-dir "node_modules")))
          (public-html-p (file-exists-p  (file-name-concat pub-dir "index.html")))
          (public-nodes-p (file-exists-p (file-name-concat pub-dir "nodes.json")))
-         (public-edges-p (file-exists-p (file-name-concat pub-dir "edges.json"))))
+        (public-edges-p (file-exists-p (file-name-concat pub-dir "edges.json"))))
     (if (or (not public-html-p) (not node-modules-p))
         (user-error "org-roam-viz: Not initialised, need to run `org-roam-viz-init' at least once"))
     (if graphtoo
@@ -182,7 +190,8 @@ TIMEOUT is seconds to wait; defaults to 15."
     ;; Run:
     (org-roam-viz--sanity-check t)
     (org-roam-viz--npm-command-async
-     "run" "page-serve" "--" "-l" (format "%s" org-roam-viz-port))
+     "run" "page-serve" "--" "-l" (format "%s" org-roam-viz-port)
+     (expand-file-name org-roam-viz-output-directory))
     (org-roam-viz--wait-for-hosts)))
 
 (provide 'org-roam-viz)

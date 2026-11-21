@@ -5,7 +5,7 @@
   "scripts": {
     "graph-build": "node src/database.ts",
     "page-build": "node build.mjs",
-    "page-serve": "npx serve public"
+    "page-serve": "npx serve"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
