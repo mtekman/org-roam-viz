@@ -4,3 +4,4 @@
 *.json
 node_modules
 pixi.lock
+lisp/*.elc
