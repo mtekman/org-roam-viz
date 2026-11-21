@@ -39,10 +39,12 @@ Run `org-roam-viz-start`, and follow the messages.
 
 ##### Functions
 
-* `org-roam-viz-init` needs to be run exactly once, builds the npm
-  modules and the main HTML.
+* `org-roam-viz-init` installs the npm dependencies and builds the main
+  HTML. Run it again if the package or its dependencies change.
 * `org-roam-viz-regenerate` exports the nodes/edges from org-roam
-  database to JSON which is read by the HTML upon every refresh.
+  database to JSON. The generated HTML and JSON are stored outside the
+  package checkout by default, so regenerating does not dirty a
+  straight-managed package.
 * `org-roam-viz-start` begins serving the visualisation. You can make
   edits to your org-roam and regenerate the graph whilst the
   visualisation is live and see the updates with a screen refresh.
@@ -66,8 +68,17 @@ You can customize the bindings, and the serving port in the install decleration:
   :bind (("C-c n g" . org-roam-viz-regenerate)
          ("C-c n z" . org-roam-viz-start)
          ("C-c n x" . org-roam-viz-stop))
-  :custom (org-roam-viz-port 8914))
+  :custom
+  (org-roam-viz-port 8914)
+  (org-roam-viz-output-directory
+   (expand-file-name "org-roam-viz/" user-emacs-directory)))
 ```
+
+`org-roam-viz-output-directory` defaults to
+`~/.emacs.d/org-roam-viz/` (or the equivalent `user-emacs-directory` on
+your system). It must be writable by Emacs; the directory is created
+when the page or graph is built.
+
 By default the package uses the `org-roam-db-location` to find the sqlite3 database, but
 you can override this by changing the `org-roam-viz-db-file` setting.
 
