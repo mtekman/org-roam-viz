@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import esbuild from 'esbuild'
 import { singleHtmlPlugin } from 'esbuild-single-html'
 import { mkdirSync } from 'node:fs'

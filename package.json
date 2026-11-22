@@ -1,6 +1,7 @@
 {
   "name": "org-roam-viz",
   "version": "1.0.0",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "graph-build": "node src/database.ts",

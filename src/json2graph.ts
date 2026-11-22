@@ -1,4 +1,6 @@
 
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 const EDGE_TYPE_COLORS = {
   id: '#000', // white
   file: '#F00', // red

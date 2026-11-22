@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import { Network, DataSet } from 'vis-network/standalone';
 
 import Json2Graph from './json2graph.ts';

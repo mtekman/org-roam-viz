@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 import Database from 'better-sqlite3';
 import * as fs from 'fs';
 import sexp from 'sexpression';
